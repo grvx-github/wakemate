@@ -95,10 +95,18 @@ public struct AdaptiveEngine: Sendable {
     public func updated(_ skill: SkillEstimate, after a: PuzzleAttempt) -> SkillEstimate {
         var n = skill
         let s = score(for: a)
-        let e = expectedScore(userRating: skill.rating, puzzleRating: a.puzzle.rating)
         let k = kFactor(deviation: skill.deviation)
 
-        var delta = k * (s - e)
+        // Additive model: expected performance = overall rating + the average effect of this
+        // puzzle's themes. Both the overall rating and the theme effects learn from the same
+        // residual, so weakness in one theme shows up as a negative offset while the overall
+        // rating stays put (and failing a theme you're already weak at costs less overall).
+        let offsets = a.puzzle.themes.map { skill.themeOffsets[$0] ?? 0 }
+        let themeEffect = offsets.isEmpty ? 0 : offsets.reduce(0, +) / Double(offsets.count)
+        let e = expectedScore(userRating: skill.rating + themeEffect, puzzleRating: a.puzzle.rating)
+        let residual = s - e
+
+        var delta = k * residual
         // One lucky solve of a much harder puzzle is weak evidence.
         if a.puzzle.rating - skill.rating > 300 && delta > 0 { delta *= 0.5 }
         delta = max(-config.maxDeltaPerPuzzle, min(config.maxDeltaPerPuzzle, delta))
@@ -106,12 +114,12 @@ public struct AdaptiveEngine: Sendable {
         n.rating = max(config.minRating, min(config.maxRating, skill.rating + delta))
         n.deviation = max(config.minDeviation, skill.deviation * 0.97)
 
-        // Theme offsets learn the residual between theme-specific and overall performance.
+        // Themes learn at half speed, are capped per step, and decay slightly toward zero so a
+        // few bad mornings can't pin a theme at the limit.
+        let themeStep = max(-20, min(20, 0.5 * k * residual))
         for theme in a.puzzle.themes {
             let off = skill.themeOffsets[theme] ?? 0
-            let eT = expectedScore(userRating: skill.rating + off, puzzleRating: a.puzzle.rating)
-            let residual = k * (s - eT) - delta
-            n.themeOffsets[theme] = max(-200, min(200, off + 0.3 * residual))
+            n.themeOffsets[theme] = max(-200, min(200, off * 0.98 + themeStep))
             n.themeAttempts[theme, default: 0] += 1
         }
         return n

@@ -7,9 +7,11 @@ on:
 jobs:
   core-tests:            # fast: pure-Swift logic on Linux
     runs-on: ubuntu-latest
-    container: swift:6.0
     steps:
       - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
       - run: swift test
 
   app:                   # full iOS build + all tests + screenshots on a Mac runner
@@ -37,6 +39,12 @@ jobs:
           set -o pipefail
           xcodebuild test -project WakeMate.xcodeproj -scheme WakeMate \
             -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO | tee test.log
+      - name: Summarize failures
+        if: always()
+        run: |
+          grep -E "Test Case .* failed|XCTAssert|\*\* TEST FAILED|Testing failed|error: -\[|Fatal error|: error:" test.log \
+            | grep -v "CoreData" | head -60 > failures.txt || true
+          echo "--- failures.txt ---"; cat failures.txt
       - name: Screenshots
         if: always()
         run: |
@@ -64,3 +72,4 @@ jobs:
           path: |
             shots
             test.log
+            failures.txt

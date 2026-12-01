@@ -18,7 +18,12 @@ if (Test-Path ci-results) { Remove-Item ci-results -Recurse -Force }
 gh run download $id --dir ci-results
 if (-not $ok) {
     gh run view $id --log-failed | Out-File ci-failure.log -Encoding utf8
-    Write-Host "FAILED. Compiler/test errors are in ci-failure.log (paste them to Claude to fix)."
+    Select-String -Path ci-failure.log -Pattern "Test Case .* failed|XCTAssert|: error:|TEST FAILED|Fatal error" |
+        Where-Object { $_.Line -notmatch "CoreData" } | Select-Object -First 40 |
+        ForEach-Object { $_.Line.Trim() } | Out-File ci-errors.txt -Encoding utf8
+    Write-Host "FAILED. Key errors (also in ci-errors.txt):"
+    Get-Content ci-errors.txt
+    if (Test-Path ci-results\results\failures.txt) { Write-Host "--- macOS test failures ---"; Get-Content ci-results\results\failures.txt }
 } else {
     Write-Host "PASSED. Screenshots are in ci-results\results\shots"
 }

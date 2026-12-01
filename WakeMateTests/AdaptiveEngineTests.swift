@@ -33,7 +33,20 @@ final class AdaptiveEngineTests: XCTestCase {
         XCTAssertGreaterThan(aided, 0)
     }
 
-    func testWeakThemeOffsetGoesNegative() {
+    /// Fails forks, solves mates: forks should read as weak and mates as strong,
+    /// while the overall rating stays roughly where it started.
+    func testThemeOffsetsSeparateWeakFromStrong() {
+        var s = SkillEstimate(rating: 1000)
+        for _ in 0..<8 {
+            s = engine.updated(s, after: .init(puzzle: puzzle(1000, ["fork"]), solved: false, solveSeconds: 60))
+            s = engine.updated(s, after: .init(puzzle: puzzle(1000, ["mateIn1"]), solved: true, solveSeconds: 10))
+        }
+        XCTAssertLessThan(s.themeOffsets["fork"] ?? 0, 0)
+        XCTAssertGreaterThan(s.themeOffsets["mateIn1"] ?? 0, 0)
+        XCTAssertEqual(s.rating, 1000, accuracy: 60)
+    }
+
+    func testRepeatedFailureInOneThemeAlsoMarksItWeak() {
         var s = SkillEstimate(rating: 1000)
         for _ in 0..<6 { s = engine.updated(s, after: .init(puzzle: puzzle(1000, ["fork"]), solved: false, solveSeconds: 60)) }
         XCTAssertLessThan(s.themeOffsets["fork"] ?? 0, 0)

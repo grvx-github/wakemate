@@ -27,6 +27,6 @@ final class PuzzleDataTests: XCTestCase {
         let p = SamplePuzzles.all[0]
         var s = PuzzleSession(start: try XCTUnwrap(ChessKitPosition(fen: p.fen)), moves: p.moves)
         XCTAssertEqual(s.submit("e1e2"), .incorrect)
-        XCTAssertEqual(s.submit("e1e9"), .illegal)
+        XCTAssertEqual(s.submit("e1d2"), .illegal)
     }
 }

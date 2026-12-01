@@ -27,6 +27,8 @@ struct WakeMateApp: App {
     private let container: ModelContainer
 
     init() {
+        // Avoids noisy first-launch CoreData errors about a missing Application Support folder.
+        try? FileManager.default.createDirectory(at: URL.applicationSupportDirectory, withIntermediateDirectories: true)
         do {
             container = try ModelContainer(for: AlarmModel.self, AttemptRecord.self, SkillProfile.self, WakeCompletion.self)
         } catch {

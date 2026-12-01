@@ -5,3 +5,7 @@ build/
 shots/
 test.log
 .DS_Store
+
+*.log
+ci-results/
+ci-errors.txt

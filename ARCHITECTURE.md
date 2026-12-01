@@ -35,7 +35,7 @@ WakeMateTests/    (done: engine, puzzle session, alarm session)
 - **Score** (not just pass/fail): clean and on pace = 1.0; -0.2 per wrong move (max -0.5); -0.25 per hint (max -0.4); slow (>2x expected) up to -0.2; any solve >= 0.1; failure = 0.
 - **Guards**: +/-40 max rating change per puzzle; solving a puzzle >300 above rating halves the gain (lucky-solve protection); RD floors at 60; ratings clamp to 400-2800.
 - **Inactivity**: RD grows with days away, so returning users re-calibrate quickly.
-- **Theme skill**: per-theme offset learns the residual between theme-specific and overall performance (+/-200 clamp). Weak themes get up to 1.6x selection weight, strong ones down to 0.5x, so you never get only your weakest theme.
+- **Theme skill**: additive model. Expected performance = overall rating + the average offset of the puzzle's themes; overall rating and offsets learn from the same residual (offsets at half speed, +/-20 per step, +/-200 clamp, 2% decay toward zero). A weak theme goes negative while overall rating stays put. Weak themes get up to 1.6x selection weight, strong ones down to 0.5x, so you never get only your weakest theme.
 - **Session curve (morning fatigue)**: puzzle 1 is a warm-up at -250. After that, target = rating + mode base (gentle -150 / balanced -50 / sharp +50) + a ramp up to +60/+100/+150 by the last puzzle. Never more than +150 above rating, never more than +120 above the previous puzzle.
 - **Selection**: weighted random from a Gaussian (sigma 60) around the target, times theme weight, excluding recent IDs.
 - **Calibration**: all constants live in `AdaptiveConfig`; they are reasoned defaults, not tuned. Tune with real attempt data.
