@@ -1,0 +1,68 @@
+name: WakeMate CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core-tests:            # fast: pure-Swift logic on Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
+      - run: swift test
+
+  app:                   # full iOS build + all tests + screenshots on a Mac runner
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest
+      - name: Fetch puzzle pack (Lichess, CC0)
+        run: |
+          python3 -m pip install --break-system-packages zstandard || python3 -m pip install zstandard
+          python3 scripts/fetch_puzzles.py
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Pick an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name']))")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test -project WakeMate.xcodeproj -scheme WakeMate \
+            -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO | tee test.log
+      - name: Screenshots
+        if: always()
+        run: |
+          xcodebuild build -project WakeMate.xcodeproj -scheme WakeMate \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build -name WakeMate.app -type d | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          shot() { name=$1; shift
+            xcrun simctl terminate "$UDID" com.wakemate.app || true
+            xcrun simctl launch "$UDID" com.wakemate.app "$@"
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "shots/$name.png"; }
+          shot 01-onboarding
+          shot 02-home -demoData -initialTab 0
+          shot 03-progress -demoData -initialTab 1
+          shot 04-history -demoData -initialTab 2
+          shot 05-settings -demoData -initialTab 3
+          shot 06-ringing -demoData -demoRing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: |
+            shots
+            test.log

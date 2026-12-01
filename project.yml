@@ -1,0 +1,58 @@
+# Generates WakeMate.xcodeproj with XcodeGen, so no hand-made Xcode project is needed
+# (important if you don't own a Mac): `brew install xcodegen && xcodegen generate`.
+name: WakeMate
+options:
+  bundleIdPrefix: com.wakemate
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+packages:
+  ChessKit:
+    url: https://github.com/chesskit-app/chesskit-swift
+    from: 0.17.0
+targets:
+  WakeMate:
+    type: application
+    platform: iOS
+    sources:
+      - path: WakeMate
+    dependencies:
+      - package: ChessKit
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: WakeMate
+        NSAlarmKitUsageDescription: WakeMate schedules alarms that ring even when your phone is on silent.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    entitlements:
+      path: Config/WakeMate.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.wakemate.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wakemate.app
+  WakeMateTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: WakeMateTests
+    dependencies:
+      - target: WakeMate
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.wakemate.tests
+schemes:
+  WakeMate:
+    build:
+      targets:
+        WakeMate: all
+    test:
+      targets: [WakeMateTests]

@@ -1,0 +1,7 @@
+*.xcodeproj
+Config/
+build/
+.build/
+shots/
+test.log
+.DS_Store
