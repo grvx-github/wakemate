@@ -140,7 +140,7 @@ struct OnboardingView: View {
                 Text("Gentle").tag(MorningDifficulty.gentle); Text("Balanced").tag(MorningDifficulty.balanced); Text("Sharp").tag(MorningDifficulty.sharp)
             }.pickerStyle(.segmented)
             Stepper("Daily goal: \(dailyGoal) puzzles", value: $dailyGoal, in: 1...20)
-            Text("On iOS 26 and later WakeMate uses system alarms. iOS always lets you press Stop on an alarm, so if you stop it early, WakeMate sets a follow-up alarm a few minutes later until your puzzles are done.")
+            Text("On iOS 26.1 and later WakeMate uses system alarms. iOS always lets you press Stop on an alarm, so if you stop it early, WakeMate sets a follow-up alarm a few minutes later until your puzzles are done.")
                 .font(.caption).foregroundStyle(WM.ink.opacity(0.6))
         }
         .foregroundStyle(WM.ink)

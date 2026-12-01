@@ -177,9 +177,14 @@ public enum Gamification {
 
         var tally: [String: (solved: Int, total: Int)] = [:]
         for a in recent { for t in a.themes { var v = tally[t] ?? (0, 0); v.total += 1; if a.solved { v.solved += 1 }; tally[t] = v } }
-        let rated = tally.filter { $0.value.total >= 3 }
-            .map { (theme: $0.key, rate: Double($0.value.solved) / Double($0.value.total)) }
-            .sorted { $0.rate == $1.rate ? $0.theme < $1.theme : $0.rate > $1.rate }
+        var rated: [(theme: String, rate: Double)] = []
+        for (theme, counts) in tally where counts.total >= 3 {
+            rated.append((theme: theme, rate: Double(counts.solved) / Double(counts.total)))
+        }
+        rated.sort { (a: (theme: String, rate: Double), b: (theme: String, rate: Double)) -> Bool in
+            if a.rate != b.rate { return a.rate > b.rate }
+            return a.theme < b.theme
+        }
         w.strongestTheme = rated.first?.theme
         if let weakest = rated.last, weakest.theme != rated.first?.theme { w.weakestTheme = weakest.theme }
         return w

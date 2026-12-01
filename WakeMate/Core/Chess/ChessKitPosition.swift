@@ -5,7 +5,7 @@ import ChessKit
 /// rebuilding a `Board` per operation, which is cheap for puzzle-sized work.
 ///
 /// VERIFY ON FIRST BUILD (written from ChessKit's README, not compiled):
-///  - `Square(stringLiteral:)` (README shows Square built from string literals like "e5")
+///  - `Square(_:)` takes an unlabeled "e2"-style String (confirmed by the compiler)
 ///  - `Board.completePromotion(of:to:)` for promotions
 public struct ChessKitPosition: ChessPosition {
     public let fen: String
@@ -31,7 +31,7 @@ public struct ChessKitPosition: ChessPosition {
             default: return nil
             }
         } else { promo = nil }
-        return (Square(stringLiteral: String(c[0...1])), Square(stringLiteral: String(c[2...3])), promo)
+        return (Square(String(c[0...1])), Square(String(c[2...3])), promo)
     }
 
     public func isLegal(_ uci: String) -> Bool {
@@ -40,7 +40,7 @@ public struct ChessKitPosition: ChessPosition {
     }
 
     public func playing(_ uci: String) -> ChessKitPosition {
-        guard let board = makeBoard(), let m = Self.parse(uci),
+        guard var board = makeBoard(), let m = Self.parse(uci),
               let move = board.move(pieceAt: m.from, to: m.to) else { return self }
         if let kind = m.promotion { _ = board.completePromotion(of: move, to: kind) }
         return ChessKitPosition(unchecked: board.position.fen)

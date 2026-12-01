@@ -38,7 +38,7 @@ struct SettingsView: View {
                     if let status { Text(status).font(.caption).foregroundStyle(.secondary) }
                 }
                 Section("About alarms") {
-                    Text("WakeMate uses Apple's AlarmKit on iOS 26 and later, which rings through Silent mode and Focus. On older iOS it falls back to repeating notifications, which are less reliable. iOS always allows you to press Stop on a system alarm; WakeMate then sets a follow-up alarm until your puzzles are done, but it cannot force you to finish them.")
+                    Text("WakeMate uses Apple's AlarmKit on iOS 26.1 and later, which rings through Silent mode and Focus. On older iOS it falls back to repeating notifications, which are less reliable. iOS always allows you to press Stop on a system alarm; WakeMate then sets a follow-up alarm until your puzzles are done, but it cannot force you to finish them.")
                         .font(.caption)
                 }
                 Section("Data") {

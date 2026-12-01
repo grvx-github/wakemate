@@ -3,7 +3,7 @@ import AppIntents
 import Foundation
 
 /// "Solve puzzles" button on the system alarm: opens the app and tells it which alarm rang.
-@available(iOS 26.0, *)
+@available(iOS 26.1, *)
 struct OpenPuzzlesIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Solve puzzles"
     static var openAppWhenRun = true
@@ -18,7 +18,7 @@ struct OpenPuzzlesIntent: LiveActivityIntent {
 
 /// System Stop button. iOS always lets the user stop an alarm, so unless today's puzzles
 /// are already done we re-arm a follow-up 3 minutes later.
-@available(iOS 26.0, *)
+@available(iOS 26.1, *)
 struct StopAlarmIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Stop alarm"
     @Parameter(title: "Alarm ID") var alarmID: String

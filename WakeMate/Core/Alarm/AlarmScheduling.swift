@@ -39,22 +39,22 @@ public extension AlarmScheduling {
 public enum AlarmSchedulerFactory {
     public static func make() -> AlarmScheduling {
         #if canImport(AlarmKit)
-        if #available(iOS 26.0, *) { return AlarmKitScheduler() }
+        if #available(iOS 26.1, *) { return AlarmKitScheduler() }
         #endif
         return NotificationAlarmScheduler()
     }
 }
 
 #if canImport(AlarmKit)
-@available(iOS 26.0, *)
+@available(iOS 26.1, *)
 nonisolated struct WakeMateAlarmMetadata: AlarmMetadata {
     var alarmID: UUID
     var label: String
 }
 
-/// iOS 26+: system-level alarm that rings through Silent mode and Focus.
+/// iOS 26.1+: system-level alarm that rings through Silent mode and Focus.
 /// Written against Apple's AlarmKit docs; compile in Xcode 26+ and adjust if signatures shift.
-@available(iOS 26.0, *)
+@available(iOS 26.1, *)
 public struct AlarmKitScheduler: AlarmScheduling {
     public init() {}
 

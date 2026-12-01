@@ -19,7 +19,7 @@ final class AmbientSoundPlayer {
                 let white = Float.random(in: -1...1)
                 state.last = (state.last + 0.02 * white) / 1.02
                 let v = state.last * 3.5 * volume
-                for b in buffers { b.mutableData?.assumingMemoryBound(to: Float.self)[frame] = v }
+                for b in buffers { b.mData?.assumingMemoryBound(to: Float.self)[frame] = v }
             }
             return noErr
         }
